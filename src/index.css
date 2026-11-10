@@ -225,3 +225,41 @@ body {
   from { transform: translateY(12px); opacity: 0; }
   to   { transform: translateY(0);    opacity: 1; }
 }
+
+/* ---------- Carrusel de atletas del hero (fotos reales) ---------- */
+/* Escena de la foto: se desvanece por la izquierda con mask-image
+   para que se "funda" con el fondo del hero (funciona en ambos temas) */
+.sport-stage {
+  -webkit-mask-image: linear-gradient(to left, #000 65%, transparent 100%);
+  mask-image: linear-gradient(to left, #000 65%, transparent 100%);
+}
+.athlete-photo {
+  filter: saturate(1.08) contrast(1.05);
+  transition: opacity 1.2s ease; /* crossfade lento y suave entre atletas */
+}
+.athlete-veil {
+  background:
+    linear-gradient(to top, rgba(0, 0, 0, 0.5) 0%, transparent 48%),
+    linear-gradient(160deg, color-mix(in srgb, var(--accent) 30%, transparent) 0%, transparent 55%);
+}
+/* Etiqueta del deporte activo, legible sobre cualquier tema */
+.athlete-label {
+  background-color: var(--surface);
+  border: 1px solid var(--accent);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+}
+/* Respaldo si una foto no cargara: degradado del tema + emoji del deporte */
+.athlete-fallback {
+  background: linear-gradient(
+    160deg,
+    var(--surface-2),
+    color-mix(in srgb, var(--accent) 18%, var(--surface))
+  );
+}
+.sport-athlete {
+  animation: athlete-in 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes athlete-in {
+  from { transform: translateX(44px) scale(0.9); opacity: 0; }
+  to   { transform: translateX(0) scale(1); opacity: 1; }
+}

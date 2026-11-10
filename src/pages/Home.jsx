@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { getProducts } from '../services/api'
 import ProductCard from '../components/ProductCard'
-import ArcherLogo from '../components/ArcherLogo'
+import SportAthletes from '../components/SportAthletes'
 
 export default function Home() {
   const [products, setProducts] = useState([])
@@ -82,12 +82,12 @@ export default function Home() {
             'linear-gradient(115deg, var(--surface) 0%, var(--surface-2) 55%, color-mix(in srgb, var(--accent) 12%, var(--surface)) 100%)',
         }}
       >
-        <span
-          className="absolute -right-6 -bottom-8 opacity-10 pointer-events-none"
+        <div
+          className="absolute right-0 bottom-0 hidden lg:flex items-end pointer-events-none"
           aria-hidden="true"
         >
-          <ArcherLogo size={280} />
-        </span>
+          <SportAthletes />
+        </div>
 
         <span className="badge-pill">🛡️ Garantía oficial Wilches Pro</span>
         <h1 className="display-title text-2xl sm:text-4xl mt-3 max-w-xl">
