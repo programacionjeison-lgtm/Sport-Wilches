@@ -4,16 +4,15 @@ import { Link } from 'react-router-dom'
 // En App.jsx la ruta path="*" la captura: "cualquier cosa no listada".
 export default function NotFound() {
   return (
-    <div className="text-center py-16">
-      <p className="text-6xl font-bold text-blue-600 mb-4">404</p>
-      <h1 className="text-2xl font-bold mb-2">Página no encontrada</h1>
-      <p className="text-gray-500 mb-6">
+    <div className="card text-center py-14 px-6 max-w-md mx-auto">
+      <p className="display-title text-6xl mb-4" style={{ color: 'var(--accent)' }}>
+        404
+      </p>
+      <h1 className="display-title text-2xl mb-2">Página no encontrada</h1>
+      <p className="mb-6" style={{ color: 'var(--text-dim)' }}>
         La dirección que buscas no existe o fue movida.
       </p>
-      <Link
-        to="/"
-        className="inline-block bg-blue-600 text-white font-semibold px-6 py-3 rounded-lg hover:bg-blue-700 transition"
-      >
+      <Link to="/" className="btn-primary">
         Volver al inicio
       </Link>
     </div>

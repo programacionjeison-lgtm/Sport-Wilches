@@ -14,13 +14,13 @@ export default function Login() {
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [verClave, setVerClave] = useState(false)
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
 
   // Ahora el login pide al backend que verifique y entregue un token JWT.
-  // El formulario se convierte en "async" porque esperar la respuesta tarda un instante.
   async function handleSubmit(e) {
     e.preventDefault()
     setError(null)
@@ -36,55 +36,100 @@ export default function Login() {
   }
 
   return (
-    <div className="max-w-md mx-auto bg-white rounded-lg shadow p-6">
-      <h1 className="text-xl font-bold mb-4">Iniciar sesión</h1>
-
-      {error && (
-        <p className="bg-red-50 text-red-600 text-sm rounded-lg px-3 py-2 mb-4">
-          {error}
+    <div className="max-w-md mx-auto py-6">
+      {/* Badge de prototipo + título de exhibición, como el prototipo 1 */}
+      <div className="text-center mb-6">
+        <span className="badge-pill">🔐 Inicio de Sesión & Autenticación</span>
+        <h1 className="display-title text-3xl mt-3">
+          Accede a tu <span style={{ color: 'var(--accent)' }}>Cuenta</span>
+        </h1>
+        <p className="text-sm mt-2" style={{ color: 'var(--text-dim)' }}>
+          Ingresa tus credenciales para acceder a tus pedidos y funciones de tu cuenta.
         </p>
-      )}
+      </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <div>
-          <label className="block text-sm font-medium mb-1">Correo electrónico</label>
-          <input
-            type="email"
-            name="email"
-            required
-            value={form.email}
-            onChange={handleChange}
-            className="w-full border rounded-lg px-3 py-2"
-          />
-        </div>
+      <div className="card p-6">
+        {error && (
+          <p
+            className="text-sm rounded-xl px-3 py-2.5 mb-4 border"
+            style={{
+              backgroundColor: 'rgba(239,68,68,0.1)',
+              borderColor: 'rgba(239,68,68,0.4)',
+              color: '#f87171',
+            }}
+          >
+            {error}
+          </p>
+        )}
 
-        <div>
-          <label className="block text-sm font-medium mb-1">Contraseña</label>
-          <input
-            type="password"
-            name="password"
-            required
-            value={form.password}
-            onChange={handleChange}
-            className="w-full border rounded-lg px-3 py-2"
-          />
-        </div>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div>
+            <label className="label-sw" htmlFor="email">Correo Electrónico *</label>
+            <div className="relative">
+              <span
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-sm"
+                style={{ color: 'var(--text-dim)' }}
+                aria-hidden="true"
+              >
+                📧
+              </span>
+              <input
+                id="email"
+                type="email"
+                name="email"
+                required
+                placeholder="Ej: atleta@sport-wilches.com"
+                value={form.email}
+                onChange={handleChange}
+                className="input-sw !pl-9"
+              />
+            </div>
+          </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="mt-2 bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition disabled:bg-gray-300 disabled:cursor-not-allowed"
-        >
-          {loading ? 'Verificando...' : 'Iniciar sesión'}
-        </button>
-      </form>
+          <div>
+            <label className="label-sw" htmlFor="password">Contraseña *</label>
+            <div className="relative">
+              <span
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-sm"
+                style={{ color: 'var(--text-dim)' }}
+                aria-hidden="true"
+              >
+                🔒
+              </span>
+              <input
+                id="password"
+                type={verClave ? 'text' : 'password'}
+                name="password"
+                required
+                placeholder="••••••••"
+                value={form.password}
+                onChange={handleChange}
+                className="input-sw !pl-9 !pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setVerClave((v) => !v)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-sm"
+                style={{ color: 'var(--accent)' }}
+                aria-label={verClave ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              >
+                {verClave ? '🙈' : '👁️'}
+              </button>
+            </div>
+          </div>
 
-      <p className="text-sm text-gray-500 mt-4 text-center">
-        ¿No tienes cuenta?{' '}
-        <Link to="/registro" className="text-blue-600 hover:underline">
-          Regístrate aquí
-        </Link>
-      </p>
+          <button type="submit" disabled={loading} className="btn-primary mt-1">
+            {loading ? 'Verificando...' : 'Acceder al Sistema →'}
+          </button>
+        </form>
+
+        <p className="text-sm mt-5 text-center" style={{ color: 'var(--text-dim)' }}>
+          ¿Aún no tienes una cuenta registrada?{' '}
+          <Link to="/registro" className="font-bold hover:underline" style={{ color: 'var(--accent)' }}>
+            Regístrate aquí
+          </Link>
+        </p>
+      </div>
     </div>
   )
 }

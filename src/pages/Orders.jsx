@@ -5,7 +5,8 @@ import { useAuth } from '../hooks/useAuth'
 import { verifyPayment } from '../services/api'
 import { formatCOP } from '../utils/format'
 
-// Cada estado del pedido tiene su "color semántico":
+// Cada estado del pedido tiene su "color semántico". Los chips llevan
+// fondo propio claro, así que funcionan igual en tema oscuro y claro.
 const COLORES_ESTADO = {
   'Pendiente de pago': 'bg-amber-100 text-amber-700',
   'Pagado': 'bg-green-100 text-green-700',
@@ -39,13 +40,10 @@ export default function Orders() {
 
   if (error) {
     return (
-      <div className="text-center py-16">
-        <h1 className="text-2xl font-bold mb-2">No pudimos cargar tus pedidos</h1>
-        <p className="text-red-600 mb-6">{error}</p>
-        <Link
-          to="/"
-          className="inline-block bg-blue-600 text-white font-semibold px-6 py-3 rounded-lg hover:bg-blue-700 transition"
-        >
+      <div className="card text-center py-14 px-6">
+        <h1 className="display-title text-2xl mb-2">No pudimos cargar tus pedidos</h1>
+        <p className="mb-6" style={{ color: '#f87171' }}>{error}</p>
+        <Link to="/" className="btn-primary">
           Volver al inicio
         </Link>
       </div>
@@ -54,15 +52,13 @@ export default function Orders() {
 
   if (userOrders.length === 0) {
     return (
-      <div className="text-center py-16">
-        <h1 className="text-2xl font-bold mb-2">No tienes pedidos todavía</h1>
-        <p className="text-gray-500 mb-6">
+      <div className="card text-center py-14 px-6">
+        <div className="text-5xl mb-4" aria-hidden="true">📦</div>
+        <h1 className="display-title text-2xl mb-2">No tienes pedidos todavía</h1>
+        <p className="mb-6" style={{ color: 'var(--text-dim)' }}>
           Cuando completes una compra, tus pedidos aparecerán aquí.
         </p>
-        <Link
-          to="/"
-          className="inline-block bg-blue-600 text-white font-semibold px-6 py-3 rounded-lg hover:bg-blue-700 transition"
-        >
+        <Link to="/" className="btn-primary">
           Ver productos
         </Link>
       </div>
@@ -71,10 +67,24 @@ export default function Orders() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Mis pedidos</h1>
+      <div className="flex items-center justify-between flex-wrap gap-2 mb-6">
+        <h1 className="display-title text-2xl sm:text-3xl">
+          Mis <span style={{ color: 'var(--accent)' }}>Pedidos</span>
+        </h1>
+        <span className="badge-pill">
+          🧾 {userOrders.length} {userOrders.length === 1 ? 'pedido' : 'pedidos'}
+        </span>
+      </div>
 
       {aviso && (
-        <p className="bg-blue-50 text-blue-800 text-sm rounded-lg px-3 py-2 mb-4">
+        <p
+          className="text-sm rounded-xl px-3 py-2.5 mb-4 border"
+          style={{
+            backgroundColor: 'rgba(251,191,36,0.08)',
+            borderColor: 'rgba(251,191,36,0.4)',
+            color: 'var(--accent)',
+          }}
+        >
           {aviso}
         </p>
       )}
@@ -90,16 +100,19 @@ export default function Orders() {
           })
 
           return (
-            <div key={order.numero} className="bg-white rounded-lg shadow p-4">
-              <div className="flex flex-wrap justify-between gap-2 items-center border-b pb-3 mb-3">
+            <div key={order.numero} className="card p-4">
+              <div
+                className="flex flex-wrap justify-between gap-2 items-center border-b pb-3 mb-3"
+                style={{ borderColor: 'var(--border)' }}
+              >
                 <div>
-                  <p className="font-bold">
-                    Pedido #{order.numero}
+                  <p className="font-black">
+                    Pedido <span style={{ color: 'var(--accent)' }}>#{order.numero}</span>
                   </p>
-                  <p className="text-sm text-gray-500">{date}</p>
+                  <p className="text-xs" style={{ color: 'var(--text-dim)' }}>{date}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm text-gray-500">Estado</p>
+                  <p className="text-xs" style={{ color: 'var(--text-dim)' }}>Estado</p>
                   <span
                     className={`text-xs font-semibold px-2 py-1 rounded-full ${COLORES_ESTADO[order.estado] || 'bg-gray-100 text-gray-700'}`}
                   >
@@ -109,7 +122,8 @@ export default function Orders() {
                     <button
                       onClick={() => confirmarPago(order.numero)}
                       disabled={verificando === order.numero}
-                      className="block mt-2 text-xs text-blue-600 hover:underline disabled:text-gray-400"
+                      className="block ml-auto mt-2 text-xs font-bold btn-ghost !py-1.5 !px-3 disabled:opacity-50"
+                      style={{ color: 'var(--accent)' }}
                     >
                       {verificando === order.numero
                         ? 'Confirmando con la pasarela...'
@@ -125,23 +139,27 @@ export default function Orders() {
                     <img
                       src={item.thumbnail}
                       alt={item.title}
-                      className="w-10 h-10 object-contain rounded"
+                      className="w-10 h-10 object-cover rounded-lg"
+                      style={{ backgroundColor: 'var(--surface-2)' }}
                     />
                     <span className="flex-1">
                       {item.title} × {item.quantity}
                     </span>
-                    <span className="font-semibold">
+                    <span className="font-bold">
                       {formatCOP(item.price * item.quantity)}
                     </span>
                   </div>
                 ))}
               </div>
 
-              <div className="border-t pt-3 flex justify-between items-center">
-                <p className="text-sm text-gray-500">
+              <div
+                className="border-t pt-3 flex justify-between items-center"
+                style={{ borderColor: 'var(--border)' }}
+              >
+                <p className="text-xs" style={{ color: 'var(--text-dim)' }}>
                   Enviado a: {order.shipping.direccion}, {order.shipping.ciudad}
                 </p>
-                <p className="text-lg font-bold text-blue-600">
+                <p className="text-lg font-black" style={{ color: 'var(--accent)' }}>
                   Total: {formatCOP(order.total)}
                 </p>
               </div>

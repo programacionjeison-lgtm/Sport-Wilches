@@ -24,6 +24,7 @@ const products = [
   {
     title: "Raqueta de tenis grafito",
     price: 380000,
+    oldPrice: 450000,
     category: "Tenis",
     thumbnail: "/images/raqueta-tenis.jpg",
     description: "Raqueta liviana de grafito, buen control y potencia para jugadores intermedios.",
@@ -32,6 +33,7 @@ const products = [
   {
     title: "Bicicleta de montaña rin 29",
     price: 2500000,
+    oldPrice: 2800000,
     category: "Ciclismo",
     thumbnail: "/images/bicicleta-mtb.jpg",
     description: "Bicicleta todoterreno con suspensión delantera y cambios Shimano.",
@@ -48,6 +50,7 @@ const products = [
   {
     title: "Set de pesas ajustables 20kg",
     price: 450000,
+    oldPrice: 520000,
     category: "Gimnasio",
     thumbnail: "/images/pesas.jpg",
     description: "Mancuernas ajustables con discos intercambiables, ideales para casa.",
@@ -56,6 +59,7 @@ const products = [
   {
     title: "Tenis para running",
     price: 320000,
+    oldPrice: 380000,
     category: "Running",
     thumbnail: "/images/tenis-running.jpg",
     description: "Zapatillas con amortiguación de espuma para correr largas distancias.",
