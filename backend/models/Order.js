@@ -42,10 +42,25 @@ const orderSchema = new mongoose.Schema(
     //   Pagado → la pasarela confirma el pago (y entonces se descuenta el stock)
     //   En proceso → ya preparándose para el envío
     //   Enviado / Entregado / Cancelado
+    //   Devolución solicitada → el cliente pidió devolver el pedido (postventa)
     estado: {
       type: String,
-      enum: ['Pendiente de pago', 'Pagado', 'En proceso', 'Enviado', 'Entregado', 'Cancelado'],
+      enum: [
+        'Pendiente de pago',
+        'Pagado',
+        'En proceso',
+        'Enviado',
+        'Entregado',
+        'Cancelado',
+        'Devolución solicitada',
+      ],
       default: 'Pendiente de pago',
+    },
+    // Postventa: si el cliente solicitó una devolución, aquí queda la
+    // evidencia (motivo obligatorio y fecha de la solicitud)
+    devolucion: {
+      motivo: { type: String, trim: true },
+      fecha: { type: Date },
     },
     // ID de la transacción que Wompi nos informo cuando el pago se confirmó
     transactionId: { type: String },

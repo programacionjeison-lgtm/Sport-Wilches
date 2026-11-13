@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useOrders } from '../hooks/useOrders'
 import { useAuth } from '../hooks/useAuth'
-import { verifyPayment } from '../services/api'
+import { verifyPayment, requestDevolution } from '../services/api'
 import { formatCOP } from '../utils/format'
 
 // Cada estado del pedido tiene su "color semántico". Los chips llevan
@@ -14,13 +14,38 @@ const COLORES_ESTADO = {
   'Enviado': 'bg-indigo-100 text-indigo-700',
   'Entregado': 'bg-emerald-100 text-emerald-700',
   'Cancelado': 'bg-red-100 text-red-700',
+  'Devolución solicitada': 'bg-purple-100 text-purple-700',
 }
+
+// Estados desde los cuales el cliente puede pedir devolución
+const DEVOLUBLES = ['Pagado', 'En proceso', 'Enviado', 'Entregado']
 
 export default function Orders() {
   const { userOrders, error, reload } = useOrders()
   const { token } = useAuth()
   const [verificando, setVerificando] = useState(null) // número que se está verificando
   const [aviso, setAviso] = useState(null)
+  // Devolución (postventa): qué pedido tiene el formulario abierto y su motivo
+  const [devolucionAbierta, setDevolucionAbierta] = useState(null) // _id del pedido
+  const [motivoDevolucion, setMotivoDevolucion] = useState('')
+  const [solicitando, setSolicitando] = useState(false)
+
+  // Envía la solicitud de devolución al backend con el motivo escrito
+  async function enviarDevolucion(order) {
+    setSolicitando(true)
+    setAviso(null)
+    try {
+      const result = await requestDevolution(token, order.id, motivoDevolucion)
+      setAviso(`Pedido #${order.numero}: ${result.message}`)
+      setDevolucionAbierta(null)
+      setMotivoDevolucion('')
+      reload()
+    } catch (err) {
+      setAviso(`Pedido #${order.numero}: ${err.message}`)
+    } finally {
+      setSolicitando(false)
+    }
+  }
 
   // Pregunta al backend (que a su vez pregunta a Wompi) si el pedido ya
   // tiene una transacción aprobada; si sí, el pedido pasa a "Pagado".
@@ -130,8 +155,67 @@ export default function Orders() {
                         : '💳 Ya pagué — confirmar pago'}
                     </button>
                   )}
+                  {DEVOLUBLES.includes(order.estado) && (
+                    <button
+                      onClick={() => {
+                        setDevolucionAbierta(order.id)
+                        setMotivoDevolucion('')
+                        setAviso(null)
+                      }}
+                      className="block ml-auto mt-2 text-xs font-bold btn-ghost !py-1.5 !px-3"
+                      style={{ color: 'var(--accent)' }}
+                    >
+                      ↺ Solicitar devolución
+                    </button>
+                  )}
                 </div>
               </div>
+
+              {/* Formulario de devolución (postventa): motivo obligatorio */}
+              {devolucionAbierta === order.id && (
+                <div
+                  className="rounded-xl border p-3 mb-3"
+                  style={{ borderColor: 'var(--accent)', backgroundColor: 'rgba(251,191,36,0.06)' }}
+                >
+                  <label
+                    htmlFor={`motivo-${order.id}`}
+                    className="label-sw !mb-2"
+                  >
+                    Motivo de la devolución · Pedido #{order.numero}
+                  </label>
+                  <textarea
+                    id={`motivo-${order.id}`}
+                    value={motivoDevolucion}
+                    onChange={(e) => setMotivoDevolucion(e.target.value)}
+                    rows={3}
+                    maxLength={300}
+                    placeholder="Explica por qué deseas devolver este pedido (mínimo 10 caracteres)..."
+                    className="w-full rounded-lg px-3 py-2 text-sm resize-none"
+                    style={{
+                      backgroundColor: 'var(--surface-2)',
+                      color: 'var(--text)',
+                      border: '1px solid var(--border)',
+                    }}
+                  />
+                  <div className="flex gap-2 mt-2">
+                    <button
+                      onClick={() => enviarDevolucion(order)}
+                      disabled={solicitando || motivoDevolucion.trim().length < 10}
+                      className="text-xs font-bold btn-primary !py-2 !px-4 disabled:opacity-50"
+                    >
+                      {solicitando ? 'Enviando solicitud...' : 'Enviar solicitud ↺'}
+                    </button>
+                    <button
+                      onClick={() => setDevolucionAbierta(null)}
+                      disabled={solicitando}
+                      className="text-xs font-bold btn-ghost !py-2 !px-4 disabled:opacity-50"
+                      style={{ color: 'var(--text-dim)' }}
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <div className="flex flex-col gap-2 mb-3">
                 {order.items.map((item) => (
@@ -163,6 +247,20 @@ export default function Orders() {
                   Total: {formatCOP(order.total)}
                 </p>
               </div>
+
+              {/* Postventa: evidencia de la devolución solicitada */}
+              {order.estado === 'Devolución solicitada' && order.devolucion?.motivo && (
+                <p
+                  className="text-xs rounded-lg px-3 py-2 mt-3 border"
+                  style={{
+                    borderColor: 'var(--border)',
+                    backgroundColor: 'var(--surface-2)',
+                    color: 'var(--text-dim)',
+                  }}
+                >
+                  ↺ Devolución en trámite — motivo: "{order.devolucion.motivo}"
+                </p>
+              )}
             </div>
           )
         })}

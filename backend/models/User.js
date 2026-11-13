@@ -4,7 +4,14 @@ const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, trim: true, lowercase: true },
-    password: { type: String, required: true, select: false },
+    // Contraseña encriptada: SOLO para cuentas creadas con correo/clave.
+    // Las cuentas creadas con Google no tienen contraseña (ver auth.js);
+    // el registro normal valida su presencia antes de guardar (users.js).
+    password: { type: String, select: false },
+    // Identificador único de Google (el "sub" del ID Token) para
+    // vincular la cuenta de Google con esta cuenta local
+    googleId: { type: String, select: false },
+    provider: { type: String, enum: ['local', 'google'], default: 'local' },
   },
   { timestamps: true }
 )

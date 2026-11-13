@@ -4,6 +4,7 @@ import Order from '../models/Order.js'
 import User from '../models/User.js'
 import Product from '../models/Product.js'
 import { createPaymentLink, findApprovedTransaction } from '../services/wompi.js'
+import { sendOrderConfirmationEmail } from '../services/mailer.js'
 
 const router = express.Router()
 
@@ -102,6 +103,11 @@ router.get('/verify/:numero', async (req, res) => {
         $inc: { stock: -item.quantity },
       })
     }
+
+    // Requisito funcional: correo de confirmación de compra con el
+    // número del pedido. La función interna ya captura sus errores:
+    // si el correo falla, la confirmación del pago sigue respondiendo OK.
+    await sendOrderConfirmationEmail(order)
 
     res.json({ estado: 'Pagado', message: 'Pago confirmado con la pasarela de pagos' })
   } catch (error) {

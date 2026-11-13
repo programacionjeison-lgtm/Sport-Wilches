@@ -2,10 +2,12 @@ import express from 'express'
 import cors from 'cors'
 import mongoose from 'mongoose'
 import dotenv from 'dotenv'
+// (recarga para tomar GOOGLE_CLIENT_ID del .env)
 import productRoutes from './routes/products.js'
 import userRoutes from './routes/users.js'
 import orderRoutes from './routes/orders.js'
 import paymentRoutes from './routes/payments.js'
+import authRoutes from './routes/auth.js'
 
 dotenv.config()
 
@@ -19,6 +21,7 @@ app.use('/api/products', productRoutes)
 app.use('/api/users', userRoutes)
 app.use('/api/orders', orderRoutes)
 app.use('/api/payments', paymentRoutes)
+app.use('/api/auth', authRoutes)
 
 app.get('/', (req, res) => {
   res.json({ mensaje: 'API de Sport-Wilches funcionando 🏀' })

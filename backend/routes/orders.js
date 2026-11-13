@@ -136,12 +136,67 @@ router.get('/', async (req, res) => {
         total: order.total,
         estado: order.estado,
         transactionId: order.transactionId,
+        devolucion: order.devolucion || null,
         fecha: order.createdAt,
       }))
     )
   } catch (error) {
     console.error('Error al listar los pedidos:', error)
     res.status(500).json({ error: 'Error al obtener los pedidos' })
+  }
+})
+
+// POST /api/orders/:id/devolucion → solicitar la devolución de un pedido
+// Requisito funcional (postventa): el cliente puede pedir devolver un
+// pedido ya pagado. La solicitud queda registrada con su motivo y fecha;
+// el cambio de stock y el reembolso corresponden a la gestión de la tienda.
+router.post('/:id/devolucion', async (req, res) => {
+  try {
+    const user = await getUserFromToken(req)
+    if (!user) {
+      return res.status(401).json({ error: 'Debes iniciar sesión para solicitar una devolución' })
+    }
+
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ error: 'Identificador de pedido inválido' })
+    }
+
+    const { motivo } = req.body || {}
+
+    // El motivo es obligatorio: es la evidencia de la postventa
+    if (typeof motivo !== 'string' || motivo.trim().length < 10) {
+      return res.status(400).json({
+        error: 'Debes explicar el motivo de la devolución (mínimo 10 caracteres)',
+      })
+    }
+
+    // Solo el dueño puede devolver SU pedido (nunca el de otro usuario)
+    const order = await Order.findOne({ _id: req.params.id, user: user._id })
+    if (!order) {
+      return res.status(404).json({ error: 'Pedido no encontrado' })
+    }
+
+    // Reglas de negocio: solo pedidos ya pagados son devolvibles.
+    // Un pedido pendiente de pago no necesita devolución, y uno ya
+    // cancelado o con devolución en curso no se puede volver a solicitar.
+    const ESTADOS_DEVOLUBLES = ['Pagado', 'En proceso', 'Enviado', 'Entregado']
+    if (!ESTADOS_DEVOLUBLES.includes(order.estado)) {
+      return res.status(400).json({
+        error: `Un pedido en estado "${order.estado}" no puede devolverse`,
+      })
+    }
+
+    order.estado = 'Devolución solicitada'
+    order.devolucion = { motivo: motivo.trim(), fecha: new Date() }
+    await order.save()
+
+    res.json({
+      message: `Devolución del pedido #${order.numero} registrada. Te contactaremos para coordinar el reembolso.`,
+      estado: order.estado,
+    })
+  } catch (error) {
+    console.error('Error al solicitar la devolución:', error)
+    res.status(500).json({ error: 'Error al registrar la devolución' })
   }
 })
 

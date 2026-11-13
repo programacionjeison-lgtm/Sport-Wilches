@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import GoogleButton from '../components/GoogleButton'
 
 export default function Login() {
   const { login } = useAuth()
@@ -122,6 +123,19 @@ export default function Login() {
             {loading ? 'Verificando...' : 'Acceder al Sistema →'}
           </button>
         </form>
+
+        {/* Alternativa oficial: iniciar sesión con cuenta de Google */}
+        <div className="flex items-center gap-3 my-4">
+          <span className="flex-1 border-t" style={{ borderColor: 'var(--border)' }} />
+          <span className="text-xs font-semibold" style={{ color: 'var(--text-dim)' }}>
+            o
+          </span>
+          <span className="flex-1 border-t" style={{ borderColor: 'var(--border)' }} />
+        </div>
+
+        <div className="flex justify-center">
+          <GoogleButton />
+        </div>
 
         <p className="text-sm mt-5 text-center" style={{ color: 'var(--text-dim)' }}>
           ¿Aún no tienes una cuenta registrada?{' '}

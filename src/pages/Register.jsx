@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import GoogleButton from '../components/GoogleButton'
 
 export default function Register() {
   const { register } = useAuth()
@@ -220,6 +221,19 @@ export default function Register() {
             {loading ? 'Creando cuenta...' : 'Crear la Cuenta →'}
           </button>
         </form>
+
+        {/* Alternativa oficial: crear la cuenta con Google */}
+        <div className="flex items-center gap-3 my-4">
+          <span className="flex-1 border-t" style={{ borderColor: 'var(--border)' }} />
+          <span className="text-xs font-semibold" style={{ color: 'var(--text-dim)' }}>
+            o
+          </span>
+          <span className="flex-1 border-t" style={{ borderColor: 'var(--border)' }} />
+        </div>
+
+        <div className="flex justify-center">
+          <GoogleButton />
+        </div>
 
         <p className="text-sm mt-5 text-center" style={{ color: 'var(--text-dim)' }}>
           ¿Ya tienes una cuenta registrada en SPORT-WILCHES?{' '}

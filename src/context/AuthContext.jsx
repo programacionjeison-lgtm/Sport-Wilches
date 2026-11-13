@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AuthContext } from '../hooks/useAuth'
-import { registerUser, loginUser } from '../services/api'
+import { registerUser, loginUser, loginWithGoogle } from '../services/api'
 
 // La sesión se recuerda en el navegador: { token, user }
 // El token es el "boleto" que presentamos al backend en cada petición,
@@ -34,6 +34,13 @@ export function AuthProvider({ children }) {
     saveSession({ token, user })
   }
 
+  // Login con Google: el backend verifica el ID Token y responde con
+  // el mismo formato { token, user } → la sesión queda idéntica
+  async function loginGoogle(credential) {
+    const { token, user } = await loginWithGoogle(credential)
+    saveSession({ token, user })
+  }
+
   function logout() {
     saveSession(null)
   }
@@ -42,7 +49,7 @@ export function AuthProvider({ children }) {
   const token = session?.token || null
 
   return (
-    <AuthContext.Provider value={{ user, token, register, login, logout }}>
+    <AuthContext.Provider value={{ user, token, register, login, loginGoogle, logout }}>
       {children}
     </AuthContext.Provider>
   )

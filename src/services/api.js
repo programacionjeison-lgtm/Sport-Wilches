@@ -98,3 +98,21 @@ export function verifyPayment(token, numero) {
     headers: authHeaders(token),
   })
 }
+
+// Solicitar la devolución de un pedido (postventa)
+export function requestDevolution(token, orderId, motivo) {
+  return requestApi(`/api/orders/${orderId}/devolucion`, {
+    method: 'POST',
+    headers: { ...authHeaders(token), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ motivo }),
+  })
+}
+
+// Iniciar sesión / crear cuenta con Google (ID Token verificado en el backend)
+export function loginWithGoogle(credential) {
+  return requestApi('/api/auth/google', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ credential }),
+  })
+}
