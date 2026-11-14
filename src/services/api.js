@@ -116,3 +116,20 @@ export function loginWithGoogle(credential) {
     body: JSON.stringify({ credential }),
   })
 }
+
+// Recuperación de contraseña (requisito funcional)
+export function forgotPassword(email) {
+  return requestApi('/api/users/forgot-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  })
+}
+
+export function resetPassword(token, password) {
+  return requestApi('/api/users/reset-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token, password }),
+  })
+}

@@ -10,6 +10,8 @@ import Orders from './pages/Orders'
 import PaymentResult from './pages/PaymentResult'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword'
 import ProtectedRoute from './components/ProtectedRoute'
 
 export default function App() {
@@ -47,6 +49,8 @@ export default function App() {
           />
           <Route path="/login" element={<Login />} />
           <Route path="/registro" element={<Register />} />
+          <Route path="/recuperar-clave" element={<ForgotPassword />} />
+          <Route path="/restablecer-clave" element={<ResetPassword />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

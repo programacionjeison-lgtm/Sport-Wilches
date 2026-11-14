@@ -124,6 +124,76 @@ Este es un correo automático; no respondas a este mensaje.
   }
 }
 
+// Correo para recuperar la contraseña: envía el enlace con el token
+// (único, de un solo uso y con expiración de 1 hora en el backend)
+export async function sendPasswordResetEmail(to, name, token) {
+  const cartero = getTransportador()
+
+  if (!cartero) {
+    console.log('ℹ️ No hay SMTP configurado: no se envió el correo de recuperación')
+    return false
+  }
+
+  const firstName = (name || '').trim().split(' ')[0] || 'deportista'
+  const enlace = `${process.env.FRONTEND_URL || 'https://sport-wilches.vercel.app'}/restablecer-clave?token=${token}`
+
+  const html = `
+    <div style="font-family: Arial, Helvetica, sans-serif; max-width: 480px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
+      <div style="background-color: #15161a; color: #ffffff; padding: 24px; text-align: center;">
+        <div style="font-size: 40px;">🔑</div>
+        <h1 style="margin: 0; font-size: 22px;">Sport-Wilches</h1>
+        <p style="margin: 4px 0 0; font-size: 13px; opacity: 0.9;">Tu tienda de artículos deportivos</p>
+      </div>
+
+      <div style="padding: 24px; color: #1f2937;">
+        <h2 style="margin: 0 0 8px; font-size: 18px;">Recupera tu contraseña 🔑</h2>
+        <p style="margin: 0 0 12px; font-size: 14px; line-height: 1.5;">
+          Hola <strong>${firstName}</strong>, recibimos una solicitud para restablecer la
+          contraseña de tu cuenta <strong>${to}</strong>.
+        </p>
+        <a href="${enlace}"
+           style="display: inline-block; background-color: #f59e0b; color: #15161a; font-weight: bold; font-size: 14px; padding: 10px 24px; border-radius: 9999px; text-decoration: none; margin-bottom: 16px;">
+          Restablecer mi contraseña →
+        </a>
+        <p style="margin: 0 0 6px; font-size: 13px; line-height: 1.6; color: #6b7280;">
+          ⏳ El enlace es válido por <strong>1 hora</strong> y solo puede usarse una vez.
+        </p>
+        <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #6b7280;">
+          🛡️ Si tú <strong>no</strong> solicitaste este cambio, ignora este mensaje:
+          tu cuenta sigue segura y nadie cambió nada.
+        </p>
+      </div>
+
+      <div style="padding: 16px 24px; background-color: #f9fafb; color: #6b7280; font-size: 12px; text-align: center;">
+        Este es un correo automático de recuperación — no respondas a este mensaje.
+      </div>
+    </div>
+  `
+
+  const texto = `
+Recupera tu contraseña 🔑
+Hola ${firstName}, recibimos una solicitud para restablecer la contraseña de tu cuenta ${to}.
+Abre este enlace para crear tu contraseña nueva (válido por 1 hora, de un solo uso):
+${enlace}
+Si no solicitaste este cambio, ignora este mensaje: tu cuenta sigue segura.
+  `
+
+  try {
+    await cartero.sendMail({
+      from: `"Sport-Wilches 🏀" <${process.env.SMTP_FROM || process.env.GMAIL_USER}>`,
+      to,
+      subject: '🔑 Recupera tu contraseña — Sport-Wilches',
+      text: texto,
+      html: html,
+    })
+    console.log(`📧 Correo de recuperación enviado a ${to}`)
+    return true
+  } catch (error) {
+    console.error('❌ Error al enviar el correo de recuperación:', error.message)
+    return false
+  }
+}
+
 // Correo de bienvenida: se envía al registrarse (requisito anterior)
 export async function sendWelcomeEmail(to, name) {
   const cartero = getTransportador()

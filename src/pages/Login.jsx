@@ -124,6 +124,16 @@ export default function Login() {
           </button>
         </form>
 
+        <p className="text-sm mt-3 text-center">
+          <Link
+            to="/recuperar-clave"
+            className="font-bold hover:underline"
+            style={{ color: 'var(--accent)' }}
+          >
+            ¿Olvidaste tu contraseña? Recupérala aquí 🔑
+          </Link>
+        </p>
+
         {/* Alternativa oficial: iniciar sesión con cuenta de Google */}
         <div className="flex items-center gap-3 my-4">
           <span className="flex-1 border-t" style={{ borderColor: 'var(--border)' }} />
