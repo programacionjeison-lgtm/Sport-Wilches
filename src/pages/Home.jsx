@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { getProducts } from '../services/api'
 import ProductCard from '../components/ProductCard'
 import SportAthletes from '../components/SportAthletes'
+import Reveal from '../components/Reveal'
 
 export default function Home() {
   const [products, setProducts] = useState([])
@@ -75,7 +76,8 @@ export default function Home() {
   return (
     <div>
       {/* Hero de marca: gradiente oscuro + flecha de la casa + señas de confianza */}
-      <section
+      <Reveal
+        as="section"
         className="card overflow-hidden relative mb-6 px-6 py-8 sm:px-10 sm:py-10"
         style={{
           background:
@@ -109,19 +111,19 @@ export default function Home() {
             </span>
           ))}
         </div>
-      </section>
+      </Reveal>
 
-      <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
+      <Reveal className="flex items-center justify-between flex-wrap gap-2 mb-4">
         <h1 className="display-title text-2xl sm:text-3xl">
           Catálogo <span style={{ color: 'var(--accent)' }}>General</span>
         </h1>
         <span className="badge-pill">
           📦 {filteredProducts.length} artículos deportivos disponibles
         </span>
-      </div>
+      </Reveal>
 
       {/* Buscador */}
-      <div className="relative mb-4">
+      <Reveal className="relative mb-4">
         <span
           className="absolute left-3 top-1/2 -translate-y-1/2 text-sm"
           style={{ color: 'var(--text-dim)' }}
@@ -136,10 +138,10 @@ export default function Home() {
           onChange={(e) => setSearch(e.target.value)}
           className="input-sw !pl-9"
         />
-      </div>
+      </Reveal>
 
       {/* Chips de categorías */}
-      <div className="flex flex-wrap gap-2 mb-6">
+      <Reveal className="flex flex-wrap gap-2 mb-6">
         {categories.map((cat) => (
           <button
             key={cat}
@@ -149,20 +151,22 @@ export default function Home() {
             {cat}
           </button>
         ))}
-      </div>
+      </Reveal>
 
       {filteredProducts.length === 0 ? (
-        <div className="card p-10 text-center">
+        <Reveal className="card p-10 text-center">
           <div className="text-4xl mb-3" aria-hidden="true">🤔</div>
           <p className="font-bold mb-1">No se encontraron productos</p>
           <p className="text-sm" style={{ color: 'var(--text-dim)' }}>
             Prueba con otra búsqueda o cambia de categoría.
           </p>
-        </div>
+        </Reveal>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+          {filteredProducts.map((product, index) => (
+            <Reveal key={product.id} delay={(index % 4) * 70}>
+              <ProductCard product={product} />
+            </Reveal>
           ))}
         </div>
       )}

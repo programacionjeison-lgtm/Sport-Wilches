@@ -79,6 +79,21 @@ body {
   }
 }
 
+/* ---------- Aparición tenue al hacer scroll (efecto reveal) ---------- */
+/* Estado inicial: invisible y apenas desplazado hacia abajo. Cuando el
+   componente Reveal detecta que entró en pantalla, agrega .reveal-visible
+   y la transición lo lleva a su posición con un fade suave. */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+  will-change: opacity, transform;
+}
+.reveal-visible {
+  opacity: 1;
+  transform: none;
+}
+
 /* ---------- Banner superior naranja (envíos gratis) ---------- */
 .top-banner {
   background: linear-gradient(90deg, #ea580c, #f59e0b);
