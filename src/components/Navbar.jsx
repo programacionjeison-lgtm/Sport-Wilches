@@ -5,19 +5,6 @@ import { useAuth } from '../hooks/useAuth'
 import ThemeToggle from './ThemeToggle'
 import ArcherLogo from './ArcherLogo'
 
-// Categorías del catálogo (las mismas de la semilla de productos).
-// Cada una lleva al Home con el filtro seleccionado (/?categoria=...)
-const CATEGORIAS = [
-  'Fútbol',
-  'Boxeo',
-  'Tenis',
-  'Ciclismo',
-  'Baloncesto',
-  'Gimnasio',
-  'Running',
-  'Yoga',
-]
-
 export default function Navbar() {
   const { totalItems } = useCart()
   const { user, logout } = useAuth()
@@ -68,26 +55,6 @@ export default function Navbar() {
             SPORT-<span style={{ color: 'var(--accent)' }}>WILCHES</span>
           </span>
         </Link>
-
-        {/* Categorías del catálogo */}
-        <div className="hidden lg:flex items-center gap-1 flex-1 min-w-0 overflow-hidden">
-          {CATEGORIAS.map((cat) => (
-            <Link
-              key={cat}
-              to={`/?categoria=${encodeURIComponent(cat)}`}
-              className="text-sm font-medium px-2.5 py-1.5 rounded-lg whitespace-nowrap transition"
-              style={{ color: 'var(--text-dim)' }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.color = 'var(--accent)'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.color = 'var(--text-dim)'
-              }}
-            >
-              {cat}
-            </Link>
-          ))}
-        </div>
 
         {/* Acciones */}
         <div className="flex items-center gap-2 ml-auto">
