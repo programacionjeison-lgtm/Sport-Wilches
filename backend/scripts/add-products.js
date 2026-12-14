@@ -47,7 +47,7 @@ const products = [
     title: 'Pelotas de tenis (paquete 3)',
     price: 25000,
     category: 'Tenis',
-    thumbnail: '/images/pelota-de-tenis.jpg',
+    thumbnail: '/images/pelota-de-tennis.jpg',
     description: 'Paquete de 3 pelotas de tenis de presión, aptas para todo tipo de superficie.',
     stock: 35,
   },
