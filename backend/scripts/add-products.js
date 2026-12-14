@@ -10,7 +10,7 @@ const products = [
     title: 'Canilleras de fútbol con tobillera',
     price: 45000,
     category: 'Fútbol',
-    thumbnail: '/images/canilleras-futbol.jpg',
+    thumbnail: '/images/canilleras.png',
     description: 'Canilleras de plástico resistente con espuma interior y tobillera incluida. Talla única ajustable.',
     stock: 40,
   },
@@ -19,7 +19,7 @@ const products = [
     price: 110000,
     oldPrice: 140000,
     category: 'Fútbol',
-    thumbnail: '/images/camiseta-futbol.jpg',
+    thumbnail: '/images/camisa-futbol.jpg',
     description: 'Camiseta de manga corta, tejido transpirable, ideal para entrenamientos y partidos.',
     stock: 30,
   },
@@ -29,7 +29,7 @@ const products = [
     title: 'Cuerda para saltar boxeo',
     price: 35000,
     category: 'Boxeo',
-    thumbnail: '/images/cuerda-boxeo.jpg',
+    thumbnail: '/images/cuerda-para-saltar.jpg',
     description: 'Cuerda de velocidad con mangos ergonómicos, ideal para calentamiento y resistencia.',
     stock: 25,
   },
@@ -37,7 +37,7 @@ const products = [
     title: 'Protección bucal boxeo',
     price: 25000,
     category: 'Boxeo',
-    thumbnail: '/images/proteccion-bucal.jpg',
+    thumbnail: '/images/protector-bucal-boxeo.jpg',
     description: 'Protector bucal moldeable, brinda protección dental durante el entrenamiento y combate.',
     stock: 50,
   },
@@ -47,7 +47,7 @@ const products = [
     title: 'Pelotas de tenis (paquete 3)',
     price: 25000,
     category: 'Tenis',
-    thumbnail: '/images/pelotas-tenis.jpg',
+    thumbnail: '/images/pelota-de-tenis.jpg',
     description: 'Paquete de 3 pelotas de tenis de presión, aptas para todo tipo de superficie.',
     stock: 35,
   },
@@ -55,7 +55,7 @@ const products = [
     title: 'Overgrip para raqueta de tenis',
     price: 12000,
     category: 'Tenis',
-    thumbnail: '/images/overgrip-tenis.jpg',
+    thumbnail: '/images/overgrip.jpg',
     description: 'Empuñadura absorbente y antideslizante para raquetas de tenis. Paquete de 3 unidades.',
     stock: 60,
   },
@@ -84,7 +84,7 @@ const products = [
     title: 'Bomba de aire para balón',
     price: 30000,
     category: 'Baloncesto',
-    thumbnail: '/images/bomba-aire.jpg',
+    thumbnail: '/images/bomba-aire-para-balones.jpg',
     description: 'Bomba manual de doble acción con aguja incluida, compatible con balones de básquet.',
     stock: 18,
   },
@@ -124,7 +124,6 @@ async function addProducts() {
     const saved = await Product.insertMany(products)
     console.log(`✅ Se insertaron ${saved.length} productos nuevos correctamente`)
 
-    // Mostrar resumen por categoría
     const categorias = {}
     saved.forEach((p) => {
       categorias[p.category] = (categorias[p.category] || 0) + 1
