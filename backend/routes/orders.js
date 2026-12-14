@@ -137,6 +137,8 @@ router.get('/', async (req, res) => {
         estado: order.estado,
         transactionId: order.transactionId,
         devolucion: order.devolucion || null,
+        tracking: order.tracking || null,
+        trackingEvents: order.trackingEvents || [],
         fecha: order.createdAt,
       }))
     )
@@ -197,6 +199,93 @@ router.post('/:id/devolucion', async (req, res) => {
   } catch (error) {
     console.error('Error al solicitar la devolución:', error)
     res.status(500).json({ error: 'Error al registrar la devolución' })
+  }
+})
+
+// GET /api/orders/:numero/tracking → información pública de tracking de un pedido
+// (cualquiera con el número de pedido puede consultar el estado de envío,
+//  p. ej. desde el correo de confirmación sin necesidad de iniciar sesión).
+router.get('/:numero/tracking', async (req, res) => {
+  try {
+    const { numero } = req.params
+
+    const order = await Order.findOne({ numero: Number(numero) })
+    if (!order) {
+      return res.status(404).json({ error: 'Pedido no encontrado' })
+    }
+
+    // Devolvemos solo los datos necesarios para el tracking del cliente
+    res.json({
+      numero: order.numero,
+      estado: order.estado,
+      fecha: order.createdAt,
+      items: order.items.map((i) => ({ title: i.title, quantity: i.quantity })),
+      shipping: order.shipping,
+      tracking: order.tracking || null,
+      trackingEvents: (order.trackingEvents || []).sort((a, b) => new Date(b.fecha) - new Date(a.fecha)),
+    })
+  } catch (error) {
+    console.error('Error al obtener tracking:', error)
+    res.status(500).json({ error: 'Error al obtener el tracking del pedido' })
+  }
+})
+
+// PATCH /api/orders/:id/tracking → actualizar tracking de un pedido
+// (llamada desde el panel del vendedor/admin al despachar el pedido).
+router.patch('/:id/tracking', async (req, res) => {
+  try {
+    const user = await getUserFromToken(req)
+    if (!user) {
+      return res.status(401).json({ error: 'Debes iniciar sesión para actualizar el tracking' })
+    }
+
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ error: 'Identificador de pedido inválido' })
+    }
+
+    const { transportista, numeroGuia, fechaEstimada, urlGuia, evento } = req.body || {}
+
+    const order = await Order.findById(req.params.id)
+    if (!order) {
+      return res.status(404).json({ error: 'Pedido no encontrado' })
+    }
+
+    // Asegurar que el subdocumento tracking exista
+    if (!order.tracking) order.tracking = {}
+
+    // Actualizar datos de la guía
+    if (transportista !== undefined) order.tracking.transportista = transportista
+    if (numeroGuia !== undefined) order.tracking.numeroGuia = numeroGuia
+    if (fechaEstimada !== undefined) order.tracking.fechaEstimada = new Date(fechaEstimada)
+    if (urlGuia !== undefined) order.tracking.urlGuia = urlGuia
+
+    // Agregar un evento al cronograma (trackingEvents)
+    if (evento) {
+      order.trackingEvents.push({
+        fecha: new Date(),
+        estado: evento.estado || order.estado,
+        descripcion: evento.descripcion || '',
+        ubicacion: evento.ubicacion || '',
+      })
+
+      // Si el evento trae un nuevo estado del pedido, lo actualizamos también
+      if (evento.estado) {
+        order.estado = evento.estado
+      }
+    }
+
+    await order.save()
+
+    res.json({
+      message: 'Tracking actualizado',
+      numero: order.numero,
+      tracking: order.tracking,
+      trackingEvents: order.trackingEvents,
+      estado: order.estado,
+    })
+  } catch (error) {
+    console.error('Error al actualizar tracking:', error)
+    res.status(500).json({ error: 'Error al actualizar el tracking del pedido' })
   }
 })
 

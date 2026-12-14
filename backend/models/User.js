@@ -12,6 +12,9 @@ const userSchema = new mongoose.Schema(
     // vincular la cuenta de Google con esta cuenta local
     googleId: { type: String, select: false },
     provider: { type: String, enum: ['local', 'google'], default: 'local' },
+    // Rol del usuario: 'cliente' (compra y ve sus pedidos) o 'admin'
+    // (gestiona productos, pedidos y tracking de envíos)
+    rol: { type: String, enum: ['cliente', 'admin'], default: 'cliente' },
     // Recuperación de contraseña: guardamos el HASH del token (nunca el
     // token en claro) y su expiración. select:false para no exponerlos.
     resetPasswordToken: { type: String, select: false },

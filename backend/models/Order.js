@@ -66,6 +66,25 @@ const orderSchema = new mongoose.Schema(
     transactionId: { type: String },
     // ID del enlace de pago de Wompi (para poder preguntarle la transacción)
     paymentLinkId: { type: String },
+
+    // ---- Tracking de envío ----
+    // Información de la guía de envío (se llena cuando el pedido se despacha)
+    tracking: {
+      transportista: { type: String, trim: true }, // ej. 'Servientrega', 'Coordinadora', 'Envia'
+      numeroGuia: { type: String, trim: true },    // número de guía para rastrear en la web del transportista
+      fechaEstimada: { type: Date },                // fecha estimada de entrega
+      urlGuia: { type: String, trim: true },        // enlace directo al tracking del transportista (opcional)
+    },
+    // Cronograma de eventos del pedido (timeline de tracking)
+    // Ejemplos: 'Pedido recibido', 'Pagado', 'En proceso', 'Enviado', 'En tránsito', 'Entregado', 'Excepción'
+    trackingEvents: [
+      {
+        fecha: { type: Date, default: Date.now },
+        estado: { type: String, trim: true },
+        descripcion: { type: String, trim: true },
+        ubicacion: { type: String, trim: true }, // ciudad u oficina
+      },
+    ],
   },
   { timestamps: true } // crea createdAt (fecha del pedido) automáticamente
 )

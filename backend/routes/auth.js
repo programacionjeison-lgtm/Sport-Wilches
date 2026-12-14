@@ -80,13 +80,20 @@ router.post('/google', async (req, res) => {
 
     // Mismo "boleto" JWT que el login normal → el frontend
     // guarda la sesión igual y todos los permisos siguen funcionando
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
-      expiresIn: '7d',
-    })
+    const token = jwt.sign(
+      { id: user._id, rol: user.rol },
+      process.env.JWT_SECRET,
+      { expiresIn: '7d' }
+    )
 
     res.json({
       token,
-      user: { id: user._id, name: user.name, email: user.email },
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        rol: user.rol,
+      },
     })
   } catch (error) {
     console.error('Error en la autenticación con Google:', error.message)

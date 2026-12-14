@@ -7,6 +7,8 @@ import Home from './pages/Home'
 import ProductDetail from './pages/ProductDetail'
 import Cart from './pages/Cart'
 import Orders from './pages/Orders'
+import OrderTracking from './pages/OrderTracking'
+import AdminOrders from './pages/AdminOrders'
 import PaymentResult from './pages/PaymentResult'
 import Login from './pages/Login'
 import Register from './pages/Register'
@@ -36,6 +38,18 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Orders />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/pedido/:numero/tracking"
+            element={<OrderTracking />}
+          />
+          <Route
+            path="/admin/pedidos"
+            element={
+              <ProtectedRoute>
+                <AdminOrders />
               </ProtectedRoute>
             }
           />

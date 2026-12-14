@@ -15,6 +15,11 @@ de compras y completar un pedido con datos de envío, previamente iniciando sesi
 - 📧 **Correo de confirmación** de registro enviada automáticamente al email del usuario
 - 💳 **Pasarela de pagos con Wompi** (tarjeta, PSE, Nequi...) en modo de pruebas: pedido "Pendiente de pago" → enlace de pago → confirmación del pago con la API de Wompi → el pedido pasa a "Pagado" y se descuenta el inventario
 - 📜 **Historial de pedidos** guardado en la base de datos, leído desde la API
+- 📍 **Tracking de pedidos**: página pública para consultar el estado de envío de cualquier pedido por su número (6 dígitos), sin necesidad de iniciar sesión
+- 🗺️ **Cronograma de envío**: línea de tiempo con los eventos del pedido (recibido, pagado, en proceso, enviado, en tránsito, entregado)
+- 🚚 **Panel de administración**: vista para el admin con todos los pedidos, donde puede asignar transportista, número de guía, fecha estimada y agregar eventos al cronograma
+- 📧 **Correo de notificación**: el cliente recibe un email automático cuando el admin actualiza el tracking de su pedido
+- 👤 **Sistema de roles**: usuarios `cliente` (compra y ve sus pedidos) y `admin` (gestiona tracking de envíos)
 - 🔒 **Ruta protegida**: el checkout requiere sesión iniciada
 - 🧾 **Checkout** con datos de envío y número de pedido de confirmación
 - 📜 **Historial de pedidos**: cada usuario ve sus compras anteriores en "Mis pedidos"
@@ -97,12 +102,63 @@ mi-tienda/
     └── utils/           # Funciones de utilidad compartidas (formato de precios)
 ```
 
+## 📦 Tracking de pedidos y panel de administración
+
+### Tracking público (cliente)
+
+Cualquier persona puede consultar el estado de envío de un pedido sin iniciar sesión:
+
+```
+GET /api/orders/:numero/tracking
+```
+
+Desde la web, la ruta es `/pedido/:numero/tracking`. Se accede desde "Mis pedidos" → "Ver tracking" en cada tarjeta, o directamente con el número de pedido (6 dígitos) que llega en el correo de confirmación de compra.
+
+### Panel de administración (solo admin)
+
+Ruta protegida `/admin/pedidos` donde el administrador puede:
+
+- Ver todos los pedidos de todos los clientes
+- Asignar transportista, número de guía, fecha estimada y URL de tracking
+- Agregar eventos al cronograma de envío (ej. "Paquete despachado", "En tránsito")
+- Cambiar el estado del pedido (ej. de "Pagado" a "Enviado")
+
+Cuando el admin guarda un cambio, el cliente recibe automáticamente un correo de notificación con el nuevo estado y un enlace al seguimiento completo.
+
+### Roles de usuario
+
+El modelo `User` tiene un campo `rol` que puede ser `'cliente'` (por defecto) o `'admin'`. Para crear un administrador, registra una cuenta normalmente y luego ejecuta:
+
+```bash
+# Desde la carpeta backend/
+node scripts/set-admin.js tu-correo@ejemplo.com
+```
+
+Esto cambiará el rol de ese usuario a `admin`, permitiéndole acceder al panel de administración.
+
+### Variables de entorno necesarias (backend)
+
+Además de las ya existentes, el tracking y los correos de notificación requieren:
+
+| Variable | Descripción |
+|---|---|
+| `MONGO_URI` | Conexión a MongoDB Atlas |
+| `JWT_SECRET` | Secreto para firmar los tokens de sesión |
+| `FRONTEND_URL` | URL del frontend (para enlaces en correos) |
+| `GMAIL_USER` | Correo que envía las notificaciones (Gmail) |
+| `GMAIL_APP_PASSWORD` | Contraseña de aplicación de 16 caracteres de Gmail |
+| `SMTP_FROM` | Correo remitente (opcional, por defecto usa `GMAIL_USER`) |
+| `GOOGLE_CLIENT_ID` | ID de cliente de Google para login con Google |
+
+Copia `.env.example` como `.env` y completa los valores antes de iniciar el backend.
+
 ## 🧭 Próximos pasos
 
 - [x] Respetar el inventario (stock) al agregar productos al carrito
 - [x] Guardar los pedidos realizados en la base de datos e historial para el usuario
 - [x] Conectar el frontend con el backend (API real) y base de datos
 - [x] Autenticación segura con contraseñas encriptadas (bcrypt + JWT)
+- [x] Tracking de pedidos y panel de administración para el envío
 - [ ] Pruebas automatizadas
 
 ## 👤 Autor

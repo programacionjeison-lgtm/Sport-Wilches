@@ -54,6 +54,9 @@ router.post('/register', async (req, res) => {
       name: name.trim(),
       email: emailNormalizado,
       password: hashedPassword,
+      // Por defecto toda cuenta nueva es cliente.
+      // El rol 'admin' se asigna directamente en la base de datos
+      // o desde el panel de administración.
     })
     await newUser.save()
 
@@ -63,13 +66,20 @@ router.post('/register', async (req, res) => {
     //  sendWelcomeEmail maneja sus propios errores por dentro)
     await sendWelcomeEmail(newUser.email, newUser.name)
 
-    const token = jwt.sign({ id: newUser._id }, process.env.JWT_SECRET, {
-      expiresIn: '7d',
-    })
+    const token = jwt.sign(
+      { id: newUser._id, rol: newUser.rol },
+      process.env.JWT_SECRET,
+      { expiresIn: '7d' }
+    )
 
     res.status(201).json({
       token,
-      user: { id: newUser._id, name: newUser.name, email: newUser.email },
+      user: {
+        id: newUser._id,
+        name: newUser.name,
+        email: newUser.email,
+        rol: newUser.rol,
+      },
     })
   } catch (error) {
     if (error.code === 11000) {
@@ -106,13 +116,20 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ error: 'Correo o contraseña incorrectos.' })
     }
 
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
-      expiresIn: '7d',
-    })
+    const token = jwt.sign(
+      { id: user._id, rol: user.rol },
+      process.env.JWT_SECRET,
+      { expiresIn: '7d' }
+    )
 
     res.json({
       token,
-      user: { id: user._id, name: user.name, email: user.email },
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        rol: user.rol,
+      },
     })
   } catch (error) {
     console.error('Error al iniciar sesión:', error)

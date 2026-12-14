@@ -99,6 +99,32 @@ export function verifyPayment(token, numero) {
   })
 }
 
+// ---- Tracking de pedidos ----
+
+// GET /api/orders/:numero/tracking → información pública de tracking
+// (no requiere token: se puede consultar desde el correo de confirmación)
+export function getOrderTracking(numero) {
+  return requestApi(`/api/orders/${numero}/tracking`)
+}
+
+// ---- Administración de pedidos (solo admin) ----
+
+// GET /api/admin/orders → todos los pedidos (solo admin)
+export function getAllOrdersAdmin(token) {
+  return requestApi('/api/admin/orders', {
+    headers: authHeaders(token),
+  })
+}
+
+// PATCH /api/admin/orders/:id/tracking → actualizar tracking (solo admin)
+export function updateOrderTrackingAdmin(token, orderId, data) {
+  return requestApi(`/api/admin/orders/${orderId}/tracking`, {
+    method: 'PATCH',
+    headers: { ...authHeaders(token), 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+}
+
 // Solicitar la devolución de un pedido (postventa)
 export function requestDevolution(token, orderId, motivo) {
   return requestApi(`/api/orders/${orderId}/devolucion`, {

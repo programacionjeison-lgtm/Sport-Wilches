@@ -194,6 +194,103 @@ Si no solicitaste este cambio, ignora este mensaje: tu cuenta sigue segura.
   }
 }
 
+// Correo de notificación de tracking: se envía al cliente cuando el
+// vendedor actualiza el estado de envío (ej. "Enviado" o "Entregado").
+export async function sendOrderTrackingEmail(order, estadoAnterior, tracking) {
+  const cartero = getTransportador()
+
+  if (!cartero) {
+    console.log('ℹ️ No hay SMTP configurado: no se envió el correo de tracking')
+    return false
+  }
+
+  const nombre = (order.userEmail || '').split('@')[0] || 'deportista'
+  const tieneGuia = tracking?.numeroGuia
+  const transportista = tracking?.transportista || 'por asignar'
+  const fechaEstimada = tracking?.fechaEstimada
+    ? new Date(tracking.fechaEstimada).toLocaleDateString('es-CO', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      })
+    : 'por confirmar'
+
+  const enlaceTracking = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/pedido/${order.numero}/tracking`
+
+  const html = `
+    <div style="font-family: Arial, Helvetica, sans-serif; max-width: 480px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
+      <div style="background-color: #15161a; color: #ffffff; padding: 24px; text-align: center;">
+        <div style="font-size: 40px;">🚚</div>
+        <h1 style="margin: 0; font-size: 22px;">Sport-Wilches</h1>
+        <p style="margin: 4px 0 0; font-size: 13px; opacity: 0.9;">Tu tienda de artículos deportivos</p>
+      </div>
+
+      <div style="padding: 24px; color: #1f2937;">
+        <h2 style="margin: 0 0 8px; font-size: 18px;">Estado de envío actualizado 📦</h2>
+        <p style="margin: 0 0 12px; font-size: 14px; line-height: 1.5;">
+          Hola <strong>${nombre}</strong>, tu pedido <strong>#${order.numero}</strong>
+          ha cambiado su estado de envío.
+        </p>
+
+        <div style="background-color: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
+          <p style="margin: 0; font-size: 13px; color: #92400e;">Estado actual:</p>
+          <p style="margin: 4px 0 0; font-size: 20px; font-weight: bold; color: #92400e;">
+            ${estadoAnterior ? estadoAnterior.charAt(0).toUpperCase() + estadoAnterior.slice(1) : '—'}
+          </p>
+        </div>
+
+        ${tieneGuia ? `
+        <div style="background-color: #dcfce7; border: 1px solid #22c55e; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
+          <p style="margin: 0; font-size: 13px; color: #166534;">Transportista:</p>
+          <p style="margin: 4px 0 0; font-size: 16px; font-weight: bold; color: #166534;">${transportista}</p>
+          <p style="margin: 4px 0 0; font-size: 13px; color: #166534;">N.º de guía: <strong>${tieneGuia}</strong></p>
+          <p style="margin: 4px 0 0; font-size: 13px; color: #166534;">Fecha estimada de entrega: <strong>${fechaEstimada}</strong></p>
+        </div>
+        ` : ''}
+
+        <a href="${enlaceTracking}"
+           style="display: inline-block; background-color: #f59e0b; color: #15161a; font-weight: bold; font-size: 14px; padding: 10px 24px; border-radius: 9999px; text-decoration: none;">
+          Ver seguimiento completo →
+        </a>
+
+        <p style="margin: 16px 0 0; font-size: 13px; line-height: 1.6; color: #6b7280;">
+          Puedes consultar el cronograma detallado de tu envío en la sección "Mis pedidos"
+          de la tienda, o haciendo clic en el botón de arriba.
+        </p>
+      </div>
+
+      <div style="padding: 16px 24px; background-color: #f9fafb; color: #6b7280; font-size: 12px; text-align: center;">
+        Este es un correo automático de Sport-Wilches — no respondas a este mensaje.
+      </div>
+    </div>
+  `
+
+  const texto = `
+Estado de envío actualizado 📦
+Hola ${nombre}, tu pedido #${order.numero} ha cambiado su estado de envío.
+Estado actual: ${estadoAnterior || '—'}
+${tieneGuia ? `Transportista: ${transportista}\nN.º de guía: ${tieneGuia}\nFecha estimada de entrega: ${fechaEstimada}\n` : ''}
+Consulta el seguimiento completo: ${enlaceTracking}
+Este es un correo automático; no respondas a este mensaje.
+  `
+
+  try {
+    await cartero.sendMail({
+      from: `"Sport-Wilches 🏀" <${process.env.SMTP_FROM || process.env.GMAIL_USER}>`,
+      to: order.userEmail,
+      subject: `🚚 Tu pedido #${order.numero} ha sido actualizado — Estado de envío`,
+      text: texto,
+      html: html,
+    })
+    console.log(`📧 Correo de tracking enviado a ${order.userEmail} (pedido #${order.numero})`)
+    return true
+  } catch (error) {
+    // Si el correo falla, la actualización del tracking no debe fallar.
+    console.error('❌ Error al enviar el correo de tracking:', error.message)
+    return false
+  }
+}
+
 // Correo de bienvenida: se envía al registrarse (requisito anterior)
 export async function sendWelcomeEmail(to, name) {
   const cartero = getTransportador()

@@ -8,6 +8,7 @@ import userRoutes from './routes/users.js'
 import orderRoutes from './routes/orders.js'
 import paymentRoutes from './routes/payments.js'
 import authRoutes from './routes/auth.js'
+import adminRoutes from './routes/admin.js'
 
 dotenv.config()
 
@@ -22,6 +23,7 @@ app.use('/api/users', userRoutes)
 app.use('/api/orders', orderRoutes)
 app.use('/api/payments', paymentRoutes)
 app.use('/api/auth', authRoutes)
+app.use('/api/admin', adminRoutes)
 
 app.get('/', (req, res) => {
   res.json({ mensaje: 'API de Sport-Wilches funcionando 🏀' })

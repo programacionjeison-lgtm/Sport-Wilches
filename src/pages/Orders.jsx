@@ -143,6 +143,18 @@ export default function Orders() {
                   >
                     {order.estado}
                   </span>
+                  {order.tracking?.numeroGuia && (
+                    <span className="text-xs font-bold bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full">
+                      🚚 Con guía
+                    </span>
+                  )}
+                  <Link
+                    to={`/pedido/${order.numero}/tracking`}
+                    className="block ml-auto mt-2 text-xs font-bold btn-ghost !py-1.5 !px-3"
+                    style={{ color: 'var(--accent)' }}
+                  >
+                    📍 Ver tracking
+                  </Link>
                   {order.estado === 'Pendiente de pago' && (
                     <button
                       onClick={() => confirmarPago(order.numero)}
