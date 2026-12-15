@@ -107,6 +107,17 @@ export function getOrderTracking(numero) {
   return requestApi(`/api/orders/${numero}/tracking`)
 }
 
+// ---- Búsquedas (para métricas del dashboard) ----
+
+// POST /api/admin/searches → registrar una búsqueda
+export function registerSearch(query, results) {
+  return requestApi('/api/admin/searches', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query, results }),
+  })
+}
+
 // ---- Administración de pedidos (solo admin) ----
 
 // GET /api/admin/orders → todos los pedidos (solo admin)

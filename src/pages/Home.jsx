@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { getProducts } from '../services/api'
+import { getProducts, registerSearch } from '../services/api'
 import ProductCard from '../components/ProductCard'
 import SportAthletes from '../components/SportAthletes'
 import Reveal from '../components/Reveal'
@@ -19,6 +19,13 @@ export default function Home() {
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
   }, [])
+
+  // Registrar búsqueda para métricas del dashboard (solo si hay texto suficiente)
+  useEffect(() => {
+    if (search.trim().length >= 3) {
+      registerSearch(search.trim(), filteredProducts.length)
+    }
+  }, [search])
 
   // El filtro activo se deriva DIRECTO de la URL (/?categoria=...).
   // Así el navbar, los chips y la URL siempre coinciden sin estados duplicados:

@@ -66,13 +66,22 @@ export default function Navbar() {
                 📦 Mis pedidos
               </Link>
               {user.rol === 'admin' && (
-                <Link
-                  to="/admin/pedidos"
-                  className="btn-ghost !py-2 hidden sm:inline-flex"
-                  style={{ color: '#ef4444' }}
-                >
-                  👑 Admin pedidos
-                </Link>
+                <>
+                  <Link
+                    to="/admin/dashboard"
+                    className="btn-ghost !py-2 hidden sm:inline-flex mr-2"
+                    style={{ color: '#ef4444' }}
+                  >
+                    📊 Dashboard
+                  </Link>
+                  <Link
+                    to="/admin/pedidos"
+                    className="btn-ghost !py-2 hidden sm:inline-flex"
+                    style={{ color: '#ef4444' }}
+                  >
+                    👑 Admin pedidos
+                  </Link>
+                </>
               )}
               <span
                 className="hidden md:inline text-sm"
