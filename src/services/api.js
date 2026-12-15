@@ -128,11 +128,13 @@ export function getAllOrdersAdmin(token) {
 }
 
 // PATCH /api/admin/orders/:id/tracking → actualizar tracking (solo admin)
-export function updateOrderTrackingAdmin(token, orderId, data) {
+// Acepta un signal opcional para cancelar la petición si tarda demasiado
+export function updateOrderTrackingAdmin(token, orderId, data, signal) {
   return requestApi(`/api/admin/orders/${orderId}/tracking`, {
     method: 'PATCH',
     headers: { ...authHeaders(token), 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
+    signal,
   })
 }
 

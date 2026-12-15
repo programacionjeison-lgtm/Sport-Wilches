@@ -133,10 +133,16 @@ export default function AdminOrders() {
     setFormData((prev) => ({ ...prev, [campo]: valor }))
   }
 
-  // Guarda el tracking del pedido
+  // Guarda el tracking del pedido con timeout de 15 segundos
+  // (dado tiempo para que Render plan gratuito despierte si está dormido)
   async function guardarTracking() {
     setSaving(true)
     setAviso(null)
+
+    // Crear AbortController para cancelar la petición si tarda más de 15s
+    const controller = new AbortController()
+    const timeoutId = setTimeout(() => controller.abort(), 15000)
+
     try {
       const data = {
         transportista: formData.transportista || undefined,
@@ -156,7 +162,8 @@ export default function AdminOrders() {
 
       if (evento) data.evento = evento
 
-      const result = await updateOrderTrackingAdmin(token, editingOrder, data)
+      const result = await updateOrderTrackingAdmin(token, editingOrder, data, controller.signal)
+      clearTimeout(timeoutId)
       setAviso(`✅ ${result.message}`)
       // Refrescar la lista con los datos actualizados
       const updated = orders.map((o) =>
@@ -171,7 +178,16 @@ export default function AdminOrders() {
       setOrders(updated)
       cerrarEdicion()
     } catch (err) {
-      setAviso(`❌ ${err.message}`)
+      clearTimeout(timeoutId)
+      if (err.name === 'AbortError') {
+        setAviso(
+          '⚠️ El servidor tardó demasiado en responder (puede estar despertando). Intenta de nuevo.'
+        )
+      } else if (err.message.includes('Failed to fetch') || err.message.includes('network')) {
+        setAviso('❌ Error de conexión con el servidor. Verifica tu internet e intenta de nuevo.')
+      } else {
+        setAviso(`❌ ${err.message}`)
+      }
     } finally {
       setSaving(false)
     }
