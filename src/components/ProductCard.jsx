@@ -25,7 +25,10 @@ export default function ProductCard({ product }) {
           src={product.thumbnail}
           alt={product.title}
           className="w-full h-40 object-cover"
-          loading="lazy"
+          loading="eager"
+          decode="async"
+          width="400"
+          height="267"
         />
         {agotado && (
           <span
