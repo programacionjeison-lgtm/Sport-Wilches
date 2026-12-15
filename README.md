@@ -191,6 +191,35 @@ Si necesitas que los correos de notificación lleguen de forma confiable en prod
 
 > 💡 **Nota para el proyecto de grado:** Esta limitación es válida documentarla como una restricción del entorno de despliegue gratuito. El core funcional del tracking (guardar y consultar estado de envío) opera correctamente.
 
+### ⚠️ Limitación conocida: congelamiento al actualizar tracking desde el panel de admin
+
+Cuando el administrador guarda un cambio de tracking desde `/admin/pedidos`, el botón puede permanecer en **"Guardando..."** durante varios segundos o mostrar un mensaje de timeout. Esto ocurre especialmente en el **plan gratuito de Render**.
+
+#### ¿Por qué sucede?
+
+Render (plan gratuito) "duerme" el servicio web tras ~15 minutos de inactividad. Cuando el administrador hace la primera petición después de que el servidor durmió, Render necesita tiempo para **despertar el contenedor** (cold start). Este proceso puede tardar entre 30 y 60 segundos, superando el timeout de 15 segundos configurado en el frontend.
+
+#### ¿Qué sigue funcionando?
+
+| Situación | ¿Funciona? |
+|-----------|-----------|
+| El tracking se guarda en la base de datos | ✅ Sí, aunque el frontend muestre timeout |
+| El cliente puede ver el tracking actualizado | ✅ Sí, en `/pedido/:numero/tracking` |
+| La segunda petición posterior | ✅ Sí, responde rápido (servidor ya está despierto) |
+| El botón "Guardar cambios" | ⚠️ Puede mostrar timeout en la primera petición tras inactividad |
+
+#### ¿Qué hacer si se queda congelado?
+
+1. **Espera el mensaje de timeout** (máximo 15 segundos).
+2. **Intenta de nuevo inmediatamente**. La segunda petición debería responder en pocos segundos porque el servidor ya estará despierto.
+3. Verifica que el cambio se aplicó recargando la página de "Admin pedidos" o entrando al tracking público del pedido.
+
+#### ¿Cómo solucionarlo definitivamente?
+
+Migrar a un plan de pago de Render o a otro proveedor que no duerma el servicio (por ejemplo, Railway, Fly.io o un VPS propio).
+
+> 💡 **Nota para el proyecto de grado:** Esta limitación es inherente al plan gratuito de Render y no afecta la integridad de los datos. El tracking se guarda correctamente en MongoDB Atlas incluso si el frontend reporta timeout.
+
 ## 🧭 Próximos pasos
 
 - [x] Respetar el inventario (stock) al agregar productos al carrito
