@@ -152,6 +152,45 @@ Además de las ya existentes, el tracking y los correos de notificación requier
 
 Copia `.env.example` como `.env` y completa los valores antes de iniciar el backend.
 
+### ⚠️ Limitación conocida: correo de notificación de tracking
+
+**El sistema de tracking funciona correctamente sin importar si el correo se envía o no.**
+
+Cuando el administrador actualiza el tracking de un pedido (transportista, número de guía, estado del envío), los cambios **se guardan siempre en la base de datos** y el cliente puede consultarlos en cualquier momento en:
+
+```
+/pedido/:numero/tracking
+```
+
+Sin embargo, el **correo de notificación automática** al cliente puede fallar en algunos entornos de producción (específicamente en el plan gratuito de Render) con el error:
+
+```
+❌ Error al enviar el correo de tracking: Connection timeout
+```
+
+#### ¿Por qué sucede?
+
+Render (plan gratuito) a veces tiene restricciones de red para conexiones salientes por el puerto 587 (SMTP de Gmail). Esto provoca que el servidor no pueda establecer conexión con los servidores de Gmail para enviar el correo de notificación.
+
+#### ¿Qué sigue funcionando?
+
+| Función | ¿Funciona? |
+|---------|-----------|
+| Guardar tracking del pedido (admin) | ✅ Sí |
+| Ver tracking público (cliente) | ✅ Sí |
+| Cambiar estado del pedido | ✅ Sí |
+| Correo de notificación al cliente | ⚠️ Puede fallar por timeout de red |
+
+#### ¿Cómo solucionarlo?
+
+Si necesitas que los correos de notificación lleguen de forma confiable en producción, tienes estas opciones:
+
+1. **Usar un servicio de email transaccional** (recomendado): Resend, SendGrid o Mailgun tienen planes gratuitos y funcionan mejor con Render.
+2. **Configurar SMTP correctamente**: Verificar que `GMAIL_USER` y `GMAIL_APP_PASSWORD` estén configurados en Render Environment.
+3. **Aceptar la limitación**: El cliente siempre puede consultar el estado de su pedido en `/pedido/:numero/tracking` sin necesidad de recibir el correo.
+
+> 💡 **Nota para el proyecto de grado:** Esta limitación es válida documentarla como una restricción del entorno de despliegue gratuito. El core funcional del tracking (guardar y consultar estado de envío) opera correctamente.
+
 ## 🧭 Próximos pasos
 
 - [x] Respetar el inventario (stock) al agregar productos al carrito
