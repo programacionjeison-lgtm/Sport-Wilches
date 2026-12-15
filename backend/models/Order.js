@@ -50,6 +50,7 @@ const orderSchema = new mongoose.Schema(
         'Pagado',
         'En proceso',
         'Enviado',
+        'En tránsito',
         'Entregado',
         'Cancelado',
         'Devolución solicitada',
